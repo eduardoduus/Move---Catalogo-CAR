@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel admin — MOVE Creative</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="admin-body">
+
+<!-- LOCK SCREEN -->
+<div class="lock-screen" id="lockScreen">
+  <div class="lock-card">
+    <img src="assets/logo.png" alt="MOVE Creative">
+    <h1>Painel administrativo</h1>
+    <p>Digite a senha para gerenciar o catálogo de veículos.</p>
+    <form id="pwForm">
+      <div class="error" id="pwError">Senha incorreta. Tente novamente.</div>
+      <input type="password" id="pwInput" placeholder="Senha" autocomplete="current-password" required>
+      <button type="submit" class="btn btn-primary" style="width:100%;">Entrar</button>
+    </form>
+  </div>
+</div>
+
+<!-- ADMIN SHELL -->
+<div class="admin-shell" id="adminShell" style="display:none;">
+  <div class="admin-topbar">
+    <div class="brand"><img src="assets/logo.png" alt="MOVE Creative" style="height:26px;"></div>
+    <div style="display:flex; align-items:center; gap:16px;">
+      <a href="index.html" style="color:#B7BCC8; font-size:12.5px; font-weight:600;">← Ver catálogo</a>
+      <button class="btn btn-outline btn-sm" id="logoutBtn">Sair</button>
+    </div>
+  </div>
+
+  <div class="admin-head">
+    <div>
+      <h1>Catálogo de veículos</h1>
+      <p><span id="totalCount">0</span> veículos cadastrados · alterações salvas neste navegador</p>
+    </div>
+    <div class="admin-actions">
+      <button class="btn btn-outline" id="resetCatalogBtn">Restaurar padrão</button>
+      <button class="btn btn-accent" id="addCarBtn">+ Adicionar veículo</button>
+    </div>
+  </div>
+
+  <div class="admin-table-wrap">
+    <div class="admin-row head">
+      <span></span>
+      <span>Veículo</span>
+      <span class="col-brand">Marca / categoria</span>
+      <span class="col-condition">Preço / condição</span>
+      <span>Status</span>
+      <span></span>
+    </div>
+    <div id="tableBody"></div>
+  </div>
+</div>
+
+<!-- MODAL: adicionar / editar veículo -->
+<div class="modal-overlay form-modal" id="formOverlay">
+  <div class="modal-card">
+    <button class="modal-close" id="formCloseBtn" aria-label="Fechar">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 5l10 10M15 5L5 15"/></svg>
+    </button>
+    <h2 class="modal-title" id="formTitle">Adicionar veículo</h2>
+    <p class="modal-sub">Preencha os dados do veículo para exibi-lo no catálogo.</p>
+
+    <form id="carForm">
+      <div class="form-grid">
+        <div class="field full">
+          <label>Nome do modelo</label>
+          <input name="name" type="text" placeholder="Ex.: Audi A4" required>
+        </div>
+        <div class="field full">
+          <label>Especificação</label>
+          <input name="spec" type="text" placeholder="Ex.: 2.0 TFSI Sport (249 cv, Quattro)">
+        </div>
+        <div class="field">
+          <label>Marca</label>
+          <input name="brand" type="text" placeholder="Ex.: Audi" required>
+        </div>
+        <div class="field">
+          <label>Carroceria</label>
+          <select name="body">
+            <option value="Sedan">Sedã</option>
+            <option value="Wagon">Perua</option>
+            <option value="Coupe">Cupê</option>
+            <option value="Hatchback">Hatch</option>
+            <option value="Pickup">Picape</option>
+            <option value="Sport coupe">Cupê esportivo</option>
+            <option value="Crossover">Crossover</option>
+            <option value="Van">Van</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Câmbio</label>
+          <select name="trans">
+            <option value="Automatic">Automático</option>
+            <option value="Manual">Manual</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Combustível</label>
+          <select name="fuel">
+            <option value="Gasoline">Gasolina</option>
+            <option value="Flex Fuel (E85)">Flex (E85)</option>
+            <option value="Electric">Elétrico</option>
+            <option value="Diesel">Diesel</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Preço (R$)</label>
+          <input name="price" type="number" min="0" step="100" placeholder="42000" required>
+        </div>
+        <div class="field">
+          <label>Condição</label>
+          <select name="condition">
+            <option value="Novo">Novo</option>
+            <option value="Seminovo">Seminovo</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Quilometragem</label>
+          <input name="km" type="text" placeholder="Ex.: 28.400 km">
+        </div>
+        <div class="field">
+          <label>Avaliação (0–5)</label>
+          <input name="rating" type="number" min="0" max="5" step="0.1" placeholder="4.7">
+        </div>
+        <div class="field">
+          <label>Nº de avaliações</label>
+          <input name="reviews" type="number" min="0" step="1" placeholder="109">
+        </div>
+        <div class="field">
+          <label>Distância exibida</label>
+          <input name="dist" type="text" placeholder="Ex.: 120m (4 min)">
+        </div>
+        <div class="field">
+          <label>Cor da ilustração</label>
+          <input name="color" type="color" value="#2F5FBF">
+        </div>
+        <div class="field-checkbox full">
+          <input type="checkbox" name="available" id="availableField" checked>
+          <label for="availableField" style="margin:0; text-transform:none; font-size:13px; color:var(--ink);">Em estoque</label>
+        </div>
+      </div>
+
+      <div class="form-footer">
+        <button type="button" class="btn btn-outline" id="formCancelBtn">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Salvar veículo</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="assets/cars-data.js"></script>
+<script src="assets/admin.js"></script>
+</body>
+</html>
